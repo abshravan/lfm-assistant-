@@ -3,7 +3,7 @@
 An offline voice robot for a Raspberry Pi 5. You speak, it replies aloud, and a
 web page shows its face and a live transcript.
 
-**Status:** Phase 5 of 8, two engines for real conversations: pipeline and LFM3-Audio.
+**Status:** Phase 6 of 8, two engines for real conversations and a benchmark to compare them.
 
 ## Set up
 
@@ -49,6 +49,18 @@ Choose one with `robot.engine` in `config.toml`.
 | `mock` | Plays back what it heard, for testing the mic and speaker without models |
 
 The pipeline and the transcript need Windows, Linux, or macOS 15 or newer on Apple Silicon.
+
+## Benchmark
+
+Stop the robot first, then:
+
+```bash
+.venv/bin/python -m robot.benchmark
+```
+
+It asks both engines the same spoken questions and prints how long the first sound
+takes and how fast speech is made. It needs no mic or speaker. Add `--runs 3` for
+steadier numbers.
 
 ## Audio devices
 
