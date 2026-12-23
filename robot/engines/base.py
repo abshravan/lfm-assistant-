@@ -3,6 +3,8 @@
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
+MIC_RATE = 16000  # Hz
+
 
 @dataclass
 class UserText:

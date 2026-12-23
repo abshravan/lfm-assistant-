@@ -1,39 +1,41 @@
-"""Canned replies with a babbling tone for a voice. Needs no model."""
+"""Canned replies, or your own voice played back. Needs no model."""
 
 import asyncio
 import itertools
 
 import numpy as np
 
-from .base import Audio, BotText, Engine, UserText
+from .base import MIC_RATE, Audio, BotText, Engine, UserText
 
 RATE = 24000
-TURNS = [
-    ("Hello, who are you?",
-     ["I'm your desk robot.", "This is a canned reply, so I'm not thinking yet."]),
-    ("Do you need the internet?",
-     ["No, everything runs right here."]),
-    ("What happens in the next phase?",
-     ["I get a real microphone and speaker.", "Then you can hear me."]),
+REPLIES = [
+    ["I'm your desk robot.", "This is a canned reply, so I'm not thinking yet."],
+    ["No internet needed.", "Everything runs right here."],
 ]
 
 
 class MockEngine(Engine):
-    def __init__(self, think_time, fail_every):
+    def __init__(self, think_time, repeat_speech, fail_every):
         self.think_time = think_time
+        self.repeat_speech = repeat_speech
         self.fail_every = fail_every
         self.turn = 0
-        self.script = itertools.cycle(TURNS)
+        self.replies = itertools.cycle(REPLIES)
 
     async def respond(self, speech):
-        async for _ in speech:
-            pass
+        recording = b"".join([chunk async for chunk in speech])
         self.turn += 1
-        question, sentences = next(self.script)
-        yield UserText(question, final=True)
+        yield UserText(f"({len(recording) / 2 / MIC_RATE:.1f} seconds of speech)", final=True)
         await asyncio.sleep(self.think_time)
         if self.fail_every and self.turn % self.fail_every == 0:
             raise RuntimeError("Pretend failure (fail_every in config.toml)")
+
+        # The fake mic records pure silence, which isn't worth playing back.
+        if self.repeat_speech and any(recording):
+            yield BotText("This is what I heard.", final=True)
+            yield Audio(recording, MIC_RATE)
+            return
+        sentences = next(self.replies)
         for count, sentence in enumerate(sentences, 1):
             yield BotText(" ".join(sentences[:count]), final=count == len(sentences))
             yield Audio(babble(len(sentence) * 0.06), RATE)

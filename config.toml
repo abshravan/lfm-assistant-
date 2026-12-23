@@ -7,16 +7,27 @@ port = 8000
 [robot]
 engine = "mock"           # "mock" now; "pipeline" and "lfm_audio" come later
 reply_timeout = 20.0      # seconds without output before a turn counts as failed
-error_pause = 3.0         # seconds to show the error face before restarting the engine
+error_pause = 3.0         # seconds to show the error face before restarting
 
 [audio]
+enabled = true            # false = pretend mic and silent speaker
+input_device = ""         # "" = system default, or part of a name from: python -m sounddevice
+output_device = ""
 mouth_updates = 20        # mouth messages per second
 mouth_gain = 4.0          # raise it if the mouth barely opens
 
-[fake_mic]                # stands in for the microphone until Phase 3
+[vad]                     # voice activity detection
+threshold = 0.5           # 0 to 1; raise it if noise wakes the robot
+start_speech = 0.16       # seconds of speech needed to start a turn
+end_silence = 0.7         # seconds of silence that end it; raise it if you get cut off
+max_speech = 20.0         # longest turn in seconds
+echo_pause = 0.3          # seconds to wait after a reply before listening again
+
+[fake_mic]                # used when audio.enabled = false
 pause = 4.0               # seconds of silence before each pretend question
 speech = 2.0              # seconds each pretend question lasts
 
 [engines.mock]
-think_time = 1.0          # seconds before the first sentence
-fail_every = 4            # every Nth turn fails, to show error recovery; 0 = never
+think_time = 1.0          # seconds before the reply
+repeat_speech = true      # play back what the mic heard; false = canned replies
+fail_every = 0            # every Nth turn fails, to show error recovery; 0 = never

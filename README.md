@@ -3,12 +3,17 @@
 An offline voice robot for a Raspberry Pi 5. You speak, it replies aloud, and a
 web page shows its face and a live transcript.
 
-**Status:** Phase 2 of 8, the backend with a mock engine. There is no real
-microphone or sound yet: the robot pretends to hear a question every few seconds.
+**Status:** Phase 3 of 8, the real microphone and speaker with a mock engine.
+The robot plays back what it heard. It doesn't understand speech yet.
 
 ## Set up
 
-Needs Python 3.11 or newer.
+Needs Python 3.11 or newer. On Linux and the Pi, also install PortAudio
+(macOS and Windows get it with the Python packages):
+
+```bash
+sudo apt install libportaudio2
+```
 
 ```bash
 python3 -m venv .venv
@@ -26,6 +31,21 @@ On Windows, use `.venv\Scripts\` in place of `.venv/bin/`.
 ```
 
 Open <http://127.0.0.1:8000>. Stop with Ctrl+C. All settings are in `config.toml`.
+
+## Audio devices
+
+The robot uses the system's default mic and speaker. To choose others, list them
+and put part of the name in `config.toml`:
+
+```bash
+.venv/bin/python -m sounddevice
+```
+
+On Linux, pick `pulse`, `pipewire` or `default` rather than a `hw:` device. Those
+convert sample rates, and many USB devices don't support 16000 Hz themselves.
+
+If the robot never reacts on macOS, allow the terminal to use the microphone in
+System Settings, Privacy & Security.
 
 ## Test
 

@@ -3,10 +3,10 @@
 import asyncio
 import unittest
 
-from robot.audio import FakeMic, SilentPlayer
 from robot.brain import Robot
 from robot.engines.base import Audio, BotText, Engine, UserText
 from robot.engines.mock import babble
+from robot.fake_audio import FakeMic, SilentSpeaker
 
 
 class ScriptedEngine(Engine):
@@ -44,7 +44,8 @@ class ScriptedEngine(Engine):
 
 async def run_robot(engine, seconds, reply_timeout=5.0, speech=0.1):
     sent = []
-    robot = Robot(engine, FakeMic(0.02, speech), SilentPlayer(sent.append, 20, 4.0), sent.append,
+    speaker = SilentSpeaker(lambda level: sent.append({"type": "mouth", "level": level}), 20)
+    robot = Robot(engine, FakeMic(0.02, speech), speaker, sent.append,
                   reply_timeout=reply_timeout, error_pause=0.02)
     task = asyncio.create_task(robot.run())
     await asyncio.sleep(seconds)

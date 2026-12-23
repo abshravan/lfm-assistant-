@@ -8,20 +8,37 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, WebSocket
 from fastapi.staticfiles import StaticFiles
 
-from .audio import FakeMic, SilentPlayer
 from .brain import Robot
 from .engines import create_engine
+from .fake_audio import FakeMic, SilentSpeaker
 from .hub import Hub
 
 WEB_DIR = Path(__file__).parent.parent / "web"
 
 
+def create_audio(config, on_level):
+    """Return the mic and speaker: real ones, or stand-ins."""
+    audio = config["audio"]
+    if not audio["enabled"]:
+        return FakeMic(**config["fake_mic"]), SilentSpeaker(on_level, audio["mouth_updates"])
+    # Imported here, so the robot can run without PortAudio when audio is off.
+    from .audio import Mic, Speaker
+    return (Mic(audio["input_device"], **config["vad"]),
+            Speaker(on_level, audio["mouth_updates"], audio["output_device"]))
+
+
 def create_app(config):
     hub = Hub()
+
+    def send_mouth(loudness):
+        level = min(1.0, loudness * config["audio"]["mouth_gain"])
+        hub.send({"type": "mouth", "level": round(level, 2)})
+
+    mic, speaker = create_audio(config, send_mouth)
     robot = Robot(
         engine=create_engine(config),
-        mic=FakeMic(**config["fake_mic"]),
-        player=SilentPlayer(hub.send, **config["audio"]),
+        mic=mic,
+        speaker=speaker,
         send=hub.send,
         reply_timeout=config["robot"]["reply_timeout"],
         error_pause=config["robot"]["error_pause"],

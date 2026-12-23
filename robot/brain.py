@@ -9,10 +9,10 @@ log = logging.getLogger("robot")
 
 
 class Robot:
-    def __init__(self, engine, mic, player, send, reply_timeout, error_pause):
+    def __init__(self, engine, mic, speaker, send, reply_timeout, error_pause):
         self.engine = engine
         self.mic = mic
-        self.player = player
+        self.speaker = speaker
         self.send = send
         self.reply_timeout = reply_timeout
         self.error_pause = error_pause
@@ -20,19 +20,20 @@ class Robot:
         self._deadline = None
 
     async def run(self):
-        """Run turns forever. Any failure shows the error face and restarts the engine."""
+        """Run turns forever. Any failure shows the error face and restarts everything."""
         while True:
             try:
+                self.mic.start()
                 await self.engine.start()
                 while True:
                     self._set_state("idle")
                     await self.mic.wait_for_speech()
                     await self._turn()
             except Exception:
-                log.exception("Turn failed, restarting the engine")
+                log.exception("Turn failed, restarting")
                 self._set_state("error")
             finally:
-                await self._stop_engine()
+                await self._stop()
             await asyncio.sleep(self.error_pause)
 
     async def _turn(self):
@@ -48,6 +49,7 @@ class Robot:
                     event = await events.get()
                     self._deadline.reschedule(None)  # playback may take as long as it likes
                     if event is None:
+                        await self.speaker.finish()
                         return
                     await self._handle(event)
         finally:
@@ -82,9 +84,14 @@ class Robot:
             self.send({"type": "bot_text", "text": event.text, "final": event.final})
         elif isinstance(event, Audio):
             self._set_state("speaking")
-            await self.player.play(event.pcm, event.rate)
+            await self.speaker.play(event.pcm, event.rate)
 
-    async def _stop_engine(self):
+    async def _stop(self):
+        try:
+            self.mic.stop()
+            self.speaker.stop()
+        except Exception:
+            log.exception("The audio devices did not stop cleanly")
         try:
             await self.engine.stop()
         except Exception:
