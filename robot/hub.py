@@ -10,7 +10,7 @@ MAX_WAITING = 200
 class Hub:
     def __init__(self):
         self._queues = set()
-        self._state = {"type": "state", "value": "idle"}
+        self._state = {"type": "state", "value": "thinking"}
 
     def send(self, message):
         """Queue a message for each UI. Never waits, so a slow UI can't stall the robot."""

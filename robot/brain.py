@@ -21,6 +21,7 @@ class Robot:
 
     async def run(self):
         """Run turns forever. Any failure shows the error face and restarts everything."""
+        self._set_state("thinking")  # loading a model can take a while
         while True:
             try:
                 self.mic.start()

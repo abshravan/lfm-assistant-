@@ -1,12 +1,14 @@
 """Picks the voice engine named in the config."""
 
-from .mock import MockEngine
-
-ENGINES = {"mock": MockEngine}
-
 
 def create_engine(config):
     name = config["robot"]["engine"]
-    if name not in ENGINES:
-        raise SystemExit(f'Unknown engine "{name}" in the config. Choose from: {", ".join(ENGINES)}')
-    return ENGINES[name](**config["engines"][name])
+    settings = config["engines"].get(name)
+    # Imported only when used, so each engine needs only its own packages.
+    if name == "mock":
+        from .mock import MockEngine
+        return MockEngine(**settings)
+    if name == "pipeline":
+        from .pipeline import PipelineEngine
+        return PipelineEngine(config["llama"], **settings)
+    raise SystemExit(f'Unknown engine "{name}" in the config. Choose "mock" or "pipeline".')

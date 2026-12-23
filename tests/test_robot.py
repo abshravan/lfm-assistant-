@@ -61,9 +61,9 @@ def states(sent):
 class RobotTest(unittest.IsolatedAsyncioTestCase):
     async def test_turn_sends_messages_in_order(self):
         sent = await run_robot(ScriptedEngine(["ok"]), 0.6)
-        self.assertEqual(states(sent)[:5], ["idle", "listening", "thinking", "speaking", "idle"])
+        self.assertEqual(states(sent)[:6], ["thinking", "idle", "listening", "thinking", "speaking", "idle"])
         order = [m["type"] for m in sent if m["type"] != "mouth"]
-        self.assertEqual(order[:8], ["state", "state", "state", "user_text", "bot_text", "state",
+        self.assertEqual(order[:9], ["state", "state", "state", "state", "user_text", "bot_text", "state",
                                      "bot_text", "state"])
         levels = [m["level"] for m in sent if m["type"] == "mouth"]
         self.assertTrue(max(levels) > 0 and max(levels) <= 1 and levels[-1] == 0)

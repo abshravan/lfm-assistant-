@@ -5,7 +5,7 @@ host = "127.0.0.1"        # only this machine can open the UI
 port = 8000
 
 [robot]
-engine = "mock"           # "mock" now; "pipeline" and "lfm_audio" come later
+engine = "pipeline"       # "mock" or "pipeline"; "lfm_audio" comes later
 reply_timeout = 20.0      # seconds without output before a turn counts as failed
 error_pause = 3.0         # seconds to show the error face before restarting
 
@@ -26,6 +26,25 @@ echo_pause = 0.3          # seconds to wait after a reply before listening again
 [fake_mic]                # used when audio.enabled = false
 pause = 4.0               # seconds of silence before each pretend question
 speech = 2.0              # seconds each pretend question lasts
+
+[llama]                   # llama.cpp's server, used by the LFM3 engines
+server = "models/llama.cpp/llama-server"  # or just "llama-server" if it is installed
+threads = 0               # CPU threads; 0 = let llama.cpp decide
+context = 4096            # tokens of conversation it can hold
+
+[engines.pipeline]        # Moonshine -> LFM3 -> Piper
+speech_to_text = "models/moonshine-small-streaming-en"
+model = "models/LFM3-1.7B-QAD-Q4_0.gguf"
+voice = "models/en_US-ljspeech-medium.onnx"
+system_prompt = """You are a friendly robot on someone's desk, talking out loud. \
+Answer in one or two short, plain sentences. Never use lists, Markdown, emoji or symbols. \
+You have no internet, clock or camera. If you don't know something, say so."""
+temperature = 0.1         # these three are Liquid AI's recommended values
+top_k = 50
+repeat_penalty = 1.1
+max_sentences = 2         # the reply is cut after this many sentences
+max_tokens = 120          # and after this many tokens (a word is about 1.3 tokens)
+history_turns = 8         # how many past turns it remembers
 
 [engines.mock]
 think_time = 1.0          # seconds before the reply

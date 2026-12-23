@@ -3,8 +3,7 @@
 An offline voice robot for a Raspberry Pi 5. You speak, it replies aloud, and a
 web page shows its face and a live transcript.
 
-**Status:** Phase 3 of 8, the real microphone and speaker with a mock engine.
-The robot plays back what it heard. It doesn't understand speech yet.
+**Status:** Phase 4 of 8, real conversations through the pipeline engine.
 
 ## Set up
 
@@ -22,6 +21,13 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
+Download llama.cpp and the models (1.3 GB). This is the only step that needs the
+internet:
+
+```bash
+.venv/bin/python scripts/download_models.py
+```
+
 On Windows, use `.venv\Scripts\` in place of `.venv/bin/`.
 
 ## Run
@@ -31,6 +37,17 @@ On Windows, use `.venv\Scripts\` in place of `.venv/bin/`.
 ```
 
 Open <http://127.0.0.1:8000>. Stop with Ctrl+C. All settings are in `config.toml`.
+
+## Engines
+
+Choose one with `robot.engine` in `config.toml`.
+
+| Engine | What it does |
+|---|---|
+| `pipeline` | Moonshine turns speech into text, LFM3-1.7B writes the reply, Piper speaks it |
+| `mock` | Plays back what it heard, for testing the mic and speaker without models |
+
+The pipeline needs Windows, Linux, or macOS 15 or newer on Apple Silicon.
 
 ## Audio devices
 
