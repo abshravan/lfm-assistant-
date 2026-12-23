@@ -3,7 +3,7 @@
 An offline voice robot for a Raspberry Pi 5. You speak, it replies aloud, and a
 web page shows its face and a live transcript.
 
-**Status:** Phase 7 of 8, two engines for real conversations, a benchmark, and installation on a Raspberry Pi.
+**Status:** All 7 phases are built: two engines for real conversations, a benchmark, and installation on a Raspberry Pi.
 
 ## Set up
 
