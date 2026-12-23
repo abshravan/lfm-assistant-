@@ -8,12 +8,11 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import aclosing
 
-import numpy as np
-from moonshine_voice import LineTextChanged, ModelArch, Transcriber
 from piper_tts import PiperVoice
 
-from ..llama_server import ROOT, LlamaServer
-from .base import MIC_RATE, Audio, BotText, Engine, UserText
+from ..llama_server import ROOT, LlamaServer, check_files
+from ..speech_to_text import SpeechToText
+from .base import Audio, BotText, Engine, UserText
 
 log = logging.getLogger("robot.pipeline")
 
@@ -21,10 +20,11 @@ SENTENCE_PAUSE = 0.15  # seconds of silence after each sentence
 
 
 class PipelineEngine(Engine):
-    def __init__(self, llama, speech_to_text, model, voice, system_prompt, temperature, top_k,
+    def __init__(self, llama, speech_to_text, model, voice, context, system_prompt, temperature, top_k,
                  repeat_penalty, max_sentences, max_tokens, history_turns):
         self.server = LlamaServer(**llama)
-        self.speech_to_text = ROOT / speech_to_text
+        self.speech_to_text = SpeechToText(ROOT / speech_to_text)
+        self.context = context
         self.model = ROOT / model
         self.voice_path = ROOT / voice
         self.system = {"role": "system", "content": system_prompt}
@@ -34,46 +34,36 @@ class PipelineEngine(Engine):
         self.max_tokens = max_tokens
         self.history_turns = history_turns
         self.history = []
-        self.lines = {}
-        self.transcriber = None
         self.voice = None
         self.thread = None
 
     async def start(self):
-        for path in (self.speech_to_text, self.model, self.voice_path):
-            if not path.exists():
-                raise RuntimeError(f"{path} is missing. Run: python scripts/download_models.py")
-        # Moonshine and Piper block, so they run in this one thread. A single
-        # thread also means a model is never closed while it is in use.
-        self.thread = ThreadPoolExecutor(max_workers=1)
+        check_files(self.speech_to_text.path, self.model, self.voice_path)
+        await self.speech_to_text.start()
+        self.thread = ThreadPoolExecutor(max_workers=1)  # Piper blocks, so it gets a thread
         await self._in_thread(self._load)
         # LFM3 thinks before it answers unless told not to, which is far too slow here.
-        await self.server.start("--model", self.model, "--reasoning", "off")
+        await self.server.start("--model", self.model, "--ctx-size", self.context,
+                                "--reasoning", "off")
         # Process the system prompt now, so the first reply doesn't have to.
         async for _ in self._generate([self.system, {"role": "user", "content": "Hi"}], max_tokens=1):
             pass
 
     def _load(self):
-        self.transcriber = Transcriber(self.speech_to_text, ModelArch.SMALL_STREAMING,
-                                       options={"vad_threshold": 0})  # the mic already did this
         self.voice = PiperVoice.load(self.voice_path)
         self._speak("Ready.")  # the first run is slow, so get it over with
 
     async def stop(self):
         await self.server.stop()
+        self.speech_to_text.stop()
         thread, self.thread = self.thread, None
         if thread:
-            thread.submit(self._unload)
             thread.shutdown(wait=False)
-
-    def _unload(self):
-        if self.transcriber:
-            self.transcriber.close()
-        self.transcriber = self.voice = None
+        self.voice = None
 
     async def respond(self, speech):
         text = ""
-        async for text, final in self._transcribe(speech):
+        async for text, final in self.speech_to_text.transcribe(speech):
             if text:
                 yield UserText(text, final)
         if not text:  # just a noise
@@ -93,60 +83,6 @@ class PipelineEngine(Engine):
             raise RuntimeError("The language model returned an empty reply")
         yield BotText(reply, final=True)
         self._remember(user, reply)
-
-    async def _transcribe(self, speech):
-        """Yield (text, final) while the person talks, then once more at the end."""
-        chunks = asyncio.Queue()
-
-        # A separate task, so a slow computer can't delay noticing the end of speech.
-        async def read():
-            try:
-                async for chunk in speech:
-                    chunks.put_nowait(chunk)
-            finally:
-                chunks.put_nowait(None)
-
-        reader = asyncio.create_task(read())
-        stream = await self._in_thread(self._open_stream)
-        try:
-            last, ended = "", False
-            while not ended:
-                batch = [await chunks.get()]
-                while not chunks.empty():
-                    batch.append(chunks.get_nowait())
-                ended = batch[-1] is None
-                pcm = b"".join(chunk for chunk in batch if chunk)
-                text = await self._in_thread(self._hear, stream, pcm)
-                if text != last and not ended:
-                    last = text
-                    yield text, False
-            await reader  # raises if the mic failed
-            started = time.monotonic()
-            transcript = await self._in_thread(stream.stop)
-            text = " ".join(line.text.strip() for line in transcript.lines).strip()
-            log.info("transcript: %.2f s after the end of speech", time.monotonic() - started)
-            yield text, True
-        finally:
-            reader.cancel()
-            if self.thread:
-                self.thread.submit(stream.close)
-
-    def _open_stream(self):
-        self.lines = {}  # the text of each line so far, updated by Moonshine
-        stream = self.transcriber.create_stream()
-        stream.add_listener(self._on_transcript)
-        stream.start()
-        return stream
-
-    def _on_transcript(self, event):
-        if isinstance(event, LineTextChanged):
-            self.lines[event.line.line_id] = event.line.text.strip()
-
-    def _hear(self, stream, pcm):
-        """Add audio. Moonshine decides when it has enough for a new transcript."""
-        if pcm:
-            stream.add_audio((np.frombuffer(pcm, dtype=np.int16) / 32768).tolist(), MIC_RATE)
-        return " ".join(self.lines.values()).strip()
 
     async def _sentences(self, messages):
         """Yield each sentence of the reply as soon as it is complete."""

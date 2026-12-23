@@ -5,7 +5,7 @@ host = "127.0.0.1"        # only this machine can open the UI
 port = 8000
 
 [robot]
-engine = "pipeline"       # "mock" or "pipeline"; "lfm_audio" comes later
+engine = "pipeline"       # "pipeline", "lfm_audio" or "mock"
 reply_timeout = 20.0      # seconds without output before a turn counts as failed
 error_pause = 3.0         # seconds to show the error face before restarting
 
@@ -30,12 +30,12 @@ speech = 2.0              # seconds each pretend question lasts
 [llama]                   # llama.cpp's server, used by the LFM3 engines
 server = "models/llama.cpp/llama-server"  # or just "llama-server" if it is installed
 threads = 0               # CPU threads; 0 = let llama.cpp decide
-context = 4096            # tokens of conversation it can hold
 
 [engines.pipeline]        # Moonshine -> LFM3 -> Piper
 speech_to_text = "models/moonshine-small-streaming-en"
 model = "models/LFM3-1.7B-QAD-Q4_0.gguf"
 voice = "models/en_US-ljspeech-medium.onnx"
+context = 4096            # tokens of conversation it can hold
 system_prompt = """You are a friendly robot on someone's desk, talking out loud. \
 Answer in one or two short, plain sentences. Never use lists, Markdown, emoji or symbols. \
 You have no internet, clock or camera. If you don't know something, say so."""
@@ -45,6 +45,20 @@ repeat_penalty = 1.1
 max_sentences = 2         # the reply is cut after this many sentences
 max_tokens = 120          # and after this many tokens (a word is about 1.3 tokens)
 history_turns = 8         # how many past turns it remembers
+
+[engines.lfm_audio]       # LFM3-Audio hears and speaks by itself
+model = "models/LFM3-Audio-2B-Q4_0.gguf"
+projector = "models/mmproj-LFM3-Audio-2B-Q4_0.gguf"
+voice = "female"          # "female" or "male"
+transcript = true         # show your words once you stop, using Moonshine; false replies sooner
+                          # and saves memory, but then the robot also replies to noises
+speech_to_text = "models/moonshine-small-streaming-en"
+system_prompt = "You are a friendly robot on someone's desk. Answer in one or two short sentences."
+context = 8192            # tokens of conversation it can hold
+max_tokens = 250          # hard limit on a reply, about 14 seconds of speech
+start_buffer = 1.0        # seconds of speech to have ready before it starts talking;
+                          # raise it if speech stutters
+block_seconds = 0.4       # after that, speech is passed on in pieces this long
 
 [engines.mock]
 think_time = 1.0          # seconds before the reply

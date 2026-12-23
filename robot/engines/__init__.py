@@ -11,4 +11,7 @@ def create_engine(config):
     if name == "pipeline":
         from .pipeline import PipelineEngine
         return PipelineEngine(config["llama"], **settings)
-    raise SystemExit(f'Unknown engine "{name}" in the config. Choose "mock" or "pipeline".')
+    if name == "lfm_audio":
+        from .lfm_audio import LFMAudioEngine
+        return LFMAudioEngine(config["llama"], **settings)
+    raise SystemExit(f'Unknown engine "{name}" in the config. Choose "pipeline", "lfm_audio" or "mock".')

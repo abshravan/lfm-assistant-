@@ -32,6 +32,9 @@ VOICE = f"{HF}/rhasspy/piper-voices/resolve/main/en/en_US/ljspeech/medium/en_US-
 
 FILES = {
     "LFM3-1.7B-QAD-Q4_0.gguf": f"{HF}/LiquidAI/LFM3-1.7B-GGUF/resolve/main/LFM3-1.7B-QAD-Q4_0.gguf",
+    "LFM3-Audio-2B-Q4_0.gguf": f"{HF}/LiquidAI/LFM3-Audio-2B-GGUF/resolve/main/LFM3-Audio-2B-Q4_0.gguf",
+    "mmproj-LFM3-Audio-2B-Q4_0.gguf":
+        f"{HF}/LiquidAI/LFM3-Audio-2B-GGUF/resolve/main/mmproj-LFM3-Audio-2B-Q4_0.gguf",
     "en_US-ljspeech-medium.onnx": VOICE,
     "en_US-ljspeech-medium.onnx.json": VOICE + ".json",
 } | {f"moonshine-small-streaming-en/{name}": f"{MOONSHINE}/{name}" for name in MOONSHINE_FILES}
