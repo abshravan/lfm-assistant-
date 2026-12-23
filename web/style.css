@@ -1,0 +1,117 @@
+:root {
+  --bg: #0e1416;
+  --panel: #151d20;
+  --face: #ffe3b3;
+  --alert: #ff8b73;
+  --text: #f6efe2;
+  --muted: #93a5a8;
+  /* All face sizes use this unit, so the face fits any screen shape. */
+  --u: min(1vw, 1.5vh);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  height: 100vh;
+  display: grid;
+  grid-template: 70% 30% / 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-rounded, "Nunito Sans", "Noto Sans", system-ui, sans-serif;
+}
+
+/* ---------- Face ---------- */
+
+.face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.status {
+  position: absolute;
+  top: 2.5vh;
+  left: 3vw;
+  font-size: max(14px, 3.2vh);
+  color: var(--muted);
+}
+
+.head { display: grid; justify-items: center; gap: calc(5 * var(--u)); }
+
+.eyes { display: flex; gap: calc(16 * var(--u)); }
+
+.eye { transition: transform 260ms ease-out; }
+
+.blink {
+  display: grid;
+  place-items: center;
+  width: calc(15 * var(--u));
+  height: calc(21 * var(--u));
+  border-radius: calc(7.5 * var(--u));
+  background: var(--face);
+}
+
+.pupil {
+  width: calc(8 * var(--u));
+  height: calc(10 * var(--u));
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+/* face.js moves these two and sets the duration for each glance. */
+.eyes, .pupil { transition: transform 300ms ease-in-out; will-change: transform; }
+
+.mouth { display: grid; place-items: center; height: calc(11 * var(--u)); }
+.mouth > * { grid-area: 1 / 1; transition: transform 260ms ease-out, opacity 160ms linear; }
+
+.mouth-line { width: calc(20 * var(--u)); overflow: visible; }
+.mouth-line path { fill: none; stroke: var(--face); stroke-width: 9; stroke-linecap: round; }
+
+.mouth-open { opacity: 0; }
+.mouth-level {
+  width: calc(18 * var(--u));
+  height: calc(11 * var(--u));
+  border-radius: 50%;
+  background: var(--face);
+  transform: scale(1, 0.12);
+  transition: transform 70ms linear;
+  will-change: transform;
+}
+
+/* ---------- States ---------- */
+
+[data-state="listening"] .eye { transform: scale(1.16); }
+[data-state="listening"] .mouth-line { transform: scale(0.65); }
+
+[data-state="thinking"] .eye { transform: scale(0.95); }
+[data-state="thinking"] .mouth-line { transform: scale(0.45, 0.5); }
+
+[data-state="speaking"] .mouth-line { opacity: 0; }
+[data-state="speaking"] .mouth-open { opacity: 1; }
+
+[data-state="error"] { --face: var(--alert); }
+[data-state="error"] .status { color: var(--alert); }
+[data-state="error"] .eye:first-child { transform: rotate(-14deg) scale(0.9, 0.6); }
+[data-state="error"] .eye:last-child { transform: rotate(14deg) scale(0.9, 0.6); }
+[data-state="error"] .mouth-line { transform: scale(0.8, -0.8); }
+
+/* ---------- Transcript ---------- */
+
+.transcript {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.2vh 3vw;
+  background: var(--panel);
+  /* Three lines plus the bottom padding fill the panel's 30vh exactly. */
+  font-size: 6.4vh;
+  line-height: 9.6vh;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+}
+.transcript:focus-visible { outline: 2px solid var(--muted); outline-offset: -2px; }
+
+.line { overflow-wrap: anywhere; }
+.line.user { color: var(--muted); }
+.line.user::before { content: "You: "; }

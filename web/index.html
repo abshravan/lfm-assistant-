@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desk robot</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="idle">
+
+  <main class="face">
+    <p class="status" id="status" role="status">Ready</p>
+
+    <!-- HTML elements, not inner SVG shapes: Chromium can move these on the
+         compositor without repainting, which matters on the Pi. -->
+    <div class="head" aria-hidden="true">
+      <div class="eyes" id="eyes">
+        <div class="eye"><div class="blink"><div class="pupil"></div></div></div>
+        <div class="eye"><div class="blink"><div class="pupil"></div></div></div>
+      </div>
+      <div class="mouth">
+        <svg class="mouth-line" viewBox="0 0 100 40"><path d="M10 10 Q50 44 90 10"/></svg>
+        <div class="mouth-open"><div class="mouth-level" id="mouth"></div></div>
+      </div>
+    </div>
+  </main>
+
+  <section class="transcript" id="transcript" aria-label="Transcript" tabindex="0"></section>
+
+  <!-- Classic scripts, so the page also works when opened as a file. -->
+  <script src="face.js"></script>
+  <script src="transcript.js"></script>
+  <script src="demo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
