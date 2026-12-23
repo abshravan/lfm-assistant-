@@ -1,7 +1,7 @@
 # Desk robot
 
 An offline voice robot for a Raspberry Pi 5. You speak, it replies aloud, and a
-web page shows its face and a live transcript.
+web page shows Mochi, an animated 3D companion, and a live transcript.
 
 **Status:** All 7 phases are built: two engines for real conversations, a benchmark, and installation on a Raspberry Pi.
 
@@ -37,6 +37,27 @@ On Windows, use `.venv\Scripts\` in place of `.venv/bin/`.
 ```
 
 Open <http://127.0.0.1:8000>. Stop with Ctrl+C. All settings are in `config.toml`.
+
+## Mochi
+
+Mochi shows what the robot is doing: it leans in to listen, thinks, and moves its mouth
+with the loudness of the voice. Between conversations it plays, follows your finger or
+mouse, reacts to taps on its head and belly, and falls asleep after three minutes. Talk
+or tap to wake it.
+
+The microphone button shows whether the robot can hear you. The robot itself decides
+when it listens, so the button can't switch the microphone off.
+
+Without a graphics chip, a simple 2D Mochi that stands still is shown instead. Add `?2d`
+to the address to see it.
+
+| File in `web/` | What it does |
+|---|---|
+| `mochi/poses.js` | The poses, expressions and movements |
+| `mochi/animator.js` | Moves smoothly between them; blinking, breathing, looking around |
+| `mochi/model.js`, `mochi/stage.js` | The 3D shapes; camera, light and drawing |
+| `mochi/fallback.js` | The 2D Mochi |
+| `companion.js` | Links the robot's states and your touch to the animations |
 
 ## Engines
 
@@ -113,6 +134,7 @@ needs no backend.
 |---|---|
 | `?demo` in the address, or key `0` | Cycle through all states |
 | `?demo=listening` (or any state) | Hold that state |
+| `?demo=dancing` | Hold any animation from `web/mochi/poses.js` |
 | Keys `1` to `5` | Hold idle, listening, thinking, speaking, error |
 
 ## Messages to the UI

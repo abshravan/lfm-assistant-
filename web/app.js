@@ -15,9 +15,11 @@ function handleMessage(msg) {
 }
 
 // ?demo cycles through the states, ?demo=speaking holds one. In both, keys
-// 1 to 5 hold a state and 0 goes back to the cycle.
+// 1 to 5 hold a state and 0 goes back to the cycle. ?demo=dancing holds any
+// other animation from mochi/poses.js.
 function runDemo(wanted) {
-  startDemo(handleMessage, STATES.includes(wanted) ? wanted : null);
+  if (wanted in ANIMATIONS && !STATES.includes(wanted)) holdAnimation(wanted);
+  else startDemo(handleMessage, STATES.includes(wanted) ? wanted : null);
   window.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === "0") startDemo(handleMessage);

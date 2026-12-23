@@ -1,119 +1,153 @@
 :root {
-  --bg: #0e1416;
-  --panel: #151d20;
-  --face: #ffe3b3;
-  --alert: #ff8b73;
-  --text: #f6efe2;
-  --muted: #93a5a8;
-  /* All face sizes use this unit, so the face fits any screen shape. */
-  --u: min(1vw, 1.5vh);
+  --mint: #a8e6cf;
+  --cream: #fff5e4;
+  --navy: #22264d;
+  --teal: #35b5ac;
+  --yellow: #ffd447;
+  --coral: #ff8a80;
+  --card: #fffdf8;
+  --muted: #5d6185;
+  /* Sizes that follow the screen, from a phone to a desktop. */
+  --gap: clamp(10px, 2.4vmin, 24px);
+  --mic: clamp(72px, 17vmin, 120px);
+  --line: clamp(19px, 4.6vmin, 32px);
 }
 
 * { box-sizing: border-box; margin: 0; }
 
 body {
   height: 100vh;
+  height: 100dvh;
   display: grid;
-  grid-template: 70% 30% / 100%;
+  grid-template: minmax(0, 1fr) auto / 100%;
   overflow: hidden;
-  background: var(--bg);
-  color: var(--text);
-  font-family: ui-rounded, "Nunito Sans", "Noto Sans", system-ui, sans-serif;
+  background: radial-gradient(circle at 50% 38%, #fffdf6 0%, var(--cream) 45%, #d9f3e6 100%);
+  color: var(--navy);
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", "Comic Neue", "Noto Sans", system-ui, sans-serif;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .kiosk, .kiosk * { cursor: none; user-select: none; }
 
-/* ---------- Face ---------- */
+/* ---------- Mochi ---------- */
 
-.face {
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
+.stage { position: relative; min-height: 0; touch-action: manipulation; }
+.mochi-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- Status ---------- */
 
 .status {
   position: absolute;
-  top: 2.5vh;
-  left: 3vw;
-  font-size: max(14px, 3.2vh);
-  color: var(--muted);
+  top: calc(var(--gap) + env(safe-area-inset-top));
+  left: calc(var(--gap) + env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.45em 0.95em;
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow: 0 4px 14px rgb(34 38 77 / 0.1);
+  font-size: clamp(16px, 3.4vmin, 24px);
+}
+.dot { width: 0.65em; height: 0.65em; border-radius: 50%; background: var(--teal); }
+
+/* ---------- Microphone and transcript ---------- */
+
+.dock {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: calc(var(--gap) * 1.4);
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 calc(var(--gap) * 1.4) calc(var(--gap) + env(safe-area-inset-bottom));
 }
 
-.head { display: grid; justify-items: center; gap: calc(5 * var(--u)); }
-
-.eyes { display: flex; gap: calc(16 * var(--u)); }
-
-.eye { transition: transform 260ms ease-out; }
-
-.blink {
+.mic {
+  position: relative;
   display: grid;
   place-items: center;
-  width: calc(15 * var(--u));
-  height: calc(21 * var(--u));
-  border-radius: calc(7.5 * var(--u));
-  background: var(--face);
-}
-
-.pupil {
-  width: calc(8 * var(--u));
-  height: calc(10 * var(--u));
+  width: var(--mic);
+  height: var(--mic);
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: var(--bg);
+  background: linear-gradient(#4cc7be, var(--teal));
+  color: var(--navy);
+  box-shadow: 0 6px 0 #258f88, 0 12px 22px rgb(34 38 77 / 0.18);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 160ms ease-out, opacity 250ms;
 }
+.mic:active { transform: translateY(4px) scale(0.97); }
+.mic svg {
+  width: 52%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.mic svg rect { fill: currentColor; stroke: none; }
 
-/* face.js moves these two and sets the duration for each glance. */
-.eyes, .pupil { transition: transform 300ms ease-in-out; will-change: transform; }
-
-.mouth { display: grid; place-items: center; height: calc(11 * var(--u)); }
-.mouth > * { grid-area: 1 / 1; transition: transform 260ms ease-out, opacity 160ms linear; }
-
-.mouth-line { width: calc(20 * var(--u)); overflow: visible; }
-.mouth-line path { fill: none; stroke: var(--face); stroke-width: 9; stroke-linecap: round; }
-
-.mouth-open { opacity: 0; }
-.mouth-level {
-  width: calc(18 * var(--u));
-  height: calc(11 * var(--u));
+.ring {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border-radius: 50%;
-  background: var(--face);
-  transform: scale(1, 0.12);
-  transition: transform 70ms linear;
-  will-change: transform;
+  background: var(--yellow);
+  opacity: 0;
 }
-
-/* ---------- States ---------- */
-
-[data-state="listening"] .eye { transform: scale(1.16); }
-[data-state="listening"] .mouth-line { transform: scale(0.65); }
-
-[data-state="thinking"] .eye { transform: scale(0.95); }
-[data-state="thinking"] .mouth-line { transform: scale(0.45, 0.5); }
-
-[data-state="speaking"] .mouth-line { opacity: 0; }
-[data-state="speaking"] .mouth-open { opacity: 1; }
-
-[data-state="error"] { --face: var(--alert); }
-[data-state="error"] .status { color: var(--alert); }
-[data-state="error"] .eye:first-child { transform: rotate(-14deg) scale(0.9, 0.6); }
-[data-state="error"] .eye:last-child { transform: rotate(14deg) scale(0.9, 0.6); }
-[data-state="error"] .mouth-line { transform: scale(0.8, -0.8); }
-
-/* ---------- Transcript ---------- */
 
 .transcript {
+  height: calc(var(--line) * 1.4 * 3 + var(--gap) * 1.6);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.2vh 3vw;
-  background: var(--panel);
-  /* Three lines plus the bottom padding fill the panel's 30vh exactly. */
-  font-size: 6.4vh;
-  line-height: 9.6vh;
+  padding: calc(var(--gap) * 0.8) calc(var(--gap) * 1.2);
+  border-radius: clamp(20px, 4vmin, 32px);
+  background: var(--card);
+  box-shadow: 0 6px 22px rgb(34 38 77 / 0.1);
+  font-size: var(--line);
+  line-height: 1.4;
   scrollbar-width: thin;
-  scrollbar-color: var(--muted) transparent;
+  scrollbar-color: var(--mint) transparent;
 }
-.transcript:focus-visible { outline: 2px solid var(--muted); outline-offset: -2px; }
+.transcript:empty::before { content: "Say hello to Mochi!"; color: var(--muted); }
+
+.mic:focus-visible, .transcript:focus-visible { outline: 4px solid var(--navy); outline-offset: 3px; }
 
 .line { overflow-wrap: anywhere; }
 .line.user { color: var(--muted); }
 .line.user::before { content: "You: "; }
+
+/* ---------- States ---------- */
+
+[data-state="listening"] .dot { background: var(--yellow); }
+[data-state="listening"] .mic { background: linear-gradient(#ffe07a, var(--yellow)); box-shadow: 0 6px 0 #dba91c, 0 12px 22px rgb(34 38 77 / 0.18); }
+[data-state="listening"] .ring { animation: ring 1.8s ease-out infinite; }
+[data-state="listening"] .ring + .ring { animation-delay: 0.9s; }
+
+/* The robot doesn't listen now, so the microphone looks at rest. */
+[data-state="thinking"] .mic, [data-state="speaking"] .mic, [data-state="error"] .mic {
+  background: #cfe6df;
+  box-shadow: 0 6px 0 #adcbc2;
+  color: var(--muted);
+}
+[data-state="thinking"] .dot { background: var(--yellow); animation: throb 1s ease-in-out infinite alternate; }
+[data-state="error"] .dot { background: var(--coral); }
+
+@keyframes ring { from { transform: scale(1); opacity: 0.55; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes throb { to { transform: scale(0.55); } }
+
+/* ---------- Tall screens: the microphone sits above the transcript ---------- */
+
+@media (max-aspect-ratio: 4/5) {
+  .dock { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .transcript { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+  [data-state="listening"] .ring { opacity: 0.4; transform: scale(1.15); }
+}

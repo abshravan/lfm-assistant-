@@ -2,34 +2,38 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Desk robot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff5e4">
+  <title>Mochi</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-state="idle">
 
-  <main class="face">
-    <p class="status" id="status" role="status">Ready</p>
+  <main class="stage" id="stage" role="img" aria-label="Mochi, a friendly mint-green robot"></main>
 
-    <!-- HTML elements, not inner SVG shapes: Chromium can move these on the
-         compositor without repainting, which matters on the Pi. -->
-    <div class="head" aria-hidden="true">
-      <div class="eyes" id="eyes">
-        <div class="eye"><div class="blink"><div class="pupil"></div></div></div>
-        <div class="eye"><div class="blink"><div class="pupil"></div></div></div>
-      </div>
-      <div class="mouth">
-        <svg class="mouth-line" viewBox="0 0 100 40"><path d="M10 10 Q50 44 90 10"/></svg>
-        <div class="mouth-open"><div class="mouth-level" id="mouth"></div></div>
-      </div>
-    </div>
-  </main>
+  <p class="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status">Hello!</span></p>
 
-  <section class="transcript" id="transcript" aria-label="Transcript" tabindex="0"></section>
+  <div class="dock">
+    <button class="mic" id="mic" type="button" aria-label="Microphone" aria-describedby="status">
+      <span class="ring" aria-hidden="true"></span>
+      <span class="ring" aria-hidden="true"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/>
+        <path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M8.5 21.5h7"/>
+      </svg>
+    </button>
+    <section class="transcript" id="transcript" aria-label="Transcript" tabindex="0"></section>
+  </div>
 
   <!-- Classic scripts, so the page also works when opened as a file. -->
-  <script src="face.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="mochi/poses.js"></script>
+  <script src="mochi/animator.js"></script>
+  <script src="mochi/model.js"></script>
+  <script src="mochi/stage.js"></script>
+  <script src="mochi/fallback.js"></script>
+  <script src="companion.js"></script>
   <script src="transcript.js"></script>
   <script src="demo.js"></script>
   <script src="socket.js"></script>
