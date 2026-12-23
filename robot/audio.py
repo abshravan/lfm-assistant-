@@ -41,6 +41,7 @@ class Mic:
         self.echo_pause = echo_pause
         self._vad = SileroVoiceActivityDetector()
         self._stream = None
+        self._muted = False
         self._listening = False
         self._queue = asyncio.Queue()
         self._recent = deque(maxlen=self.start_chunks + chunks(PRE_ROLL_SECONDS))
@@ -50,6 +51,10 @@ class Mic:
         # to refresh that list, and without it a replugged device is not found.
         sd._terminate()
         sd._initialize()
+        if not self._muted:
+            self._open()
+
+    def _open(self):
         loop = asyncio.get_running_loop()
 
         def callback(data, frames, time, status):  # runs in an audio thread
@@ -65,6 +70,17 @@ class Mic:
         stream, self._stream = self._stream, None
         if stream:
             stream.close()
+
+    def mute(self):
+        """Close the device, so nothing is recorded, and forget what was heard."""
+        self._muted = True
+        self._recent.clear()
+        self.stop()
+
+    def unmute(self):
+        self._muted = False
+        if not self._stream:
+            self._open()
 
     async def wait_for_speech(self):
         # Let the room go quiet, then start with an empty queue. Whatever the

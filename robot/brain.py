@@ -18,6 +18,26 @@ class Robot:
         self.error_pause = error_pause
         self.state = None
         self._deadline = None
+        self._unmuted = asyncio.Event()
+        self._unmuted.set()
+        self._current = None  # the task that waits for speech and answers it
+
+    def set_muted(self, muted):
+        """Switch the mic off or on. A reply that has started still finishes."""
+        if muted == (not self._unmuted.is_set()):
+            return
+        log.info("microphone %s", "off" if muted else "on")
+        if muted:
+            self._unmuted.clear()
+            try:
+                self.mic.mute()
+            except Exception:
+                log.exception("The microphone did not close cleanly")
+            if self._current and self.state in ("idle", "listening"):
+                self._current.cancel()  # drop what the person was saying
+        else:
+            self._unmuted.set()
+        self.send({"type": "mute", "value": muted})
 
     async def run(self):
         """Run turns forever. Any failure shows the error face and restarts everything."""
@@ -28,14 +48,30 @@ class Robot:
                 await self.engine.start()
                 while True:
                     self._set_state("idle")
-                    await self.mic.wait_for_speech()
-                    await self._turn()
+                    await self._unmuted.wait()
+                    self.mic.unmute()
+                    await self._interruptible(self._hear_and_answer())
             except Exception:
                 log.exception("Turn failed, restarting")
                 self._set_state("error")
             finally:
                 await self._stop()
             await asyncio.sleep(self.error_pause)
+
+    async def _hear_and_answer(self):
+        await self.mic.wait_for_speech()
+        await self._turn()
+
+    async def _interruptible(self, work):
+        """Run work until it ends or set_muted() cancels it."""
+        self._current = asyncio.create_task(work)
+        try:
+            await self._current
+        except asyncio.CancelledError:
+            if asyncio.current_task().cancelling():
+                raise  # the whole robot is stopping
+        finally:
+            self._current = None
 
     async def _turn(self):
         self._set_state("listening")

@@ -11,6 +11,7 @@ function handleMessage(msg) {
   } else if (msg.type === "user_text") showText("user", msg.text, msg.final);
   else if (msg.type === "bot_text") showText("bot", msg.text, msg.final);
   else if (msg.type === "mouth") setMouth(msg.level);
+  else if (msg.type === "mute") showMuted(msg.value);
   else console.warn("Ignored message", msg);
 }
 
@@ -18,6 +19,7 @@ function handleMessage(msg) {
 // 1 to 5 hold a state and 0 goes back to the cycle. ?demo=dancing holds any
 // other animation from mochi/poses.js.
 function runDemo(wanted) {
+  onMicTap((muted) => handleMessage({ type: "mute", value: muted }));
   if (wanted in ANIMATIONS && !STATES.includes(wanted)) holdAnimation(wanted);
   else startDemo(handleMessage, STATES.includes(wanted) ? wanted : null);
   window.addEventListener("keydown", (event) => {
@@ -38,5 +40,7 @@ if (params.has("kiosk")) {
 if (params.has("demo") || location.protocol === "file:") {
   runDemo(params.get("demo"));
 } else {
+  // The button changes when the backend confirms it.
+  onMicTap((muted) => sendMessage({ type: "mute", value: muted }));
   connect(handleMessage, () => showState("error", "Not connected. Trying again."));
 }

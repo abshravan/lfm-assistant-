@@ -15,12 +15,13 @@
   <p class="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status">Hello!</span></p>
 
   <div class="dock">
-    <button class="mic" id="mic" type="button" aria-label="Microphone" aria-describedby="status">
+    <button class="mic" id="mic" type="button" aria-label="Mute the microphone" aria-pressed="false">
       <span class="ring" aria-hidden="true"></span>
       <span class="ring" aria-hidden="true"></span>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/>
         <path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M8.5 21.5h7"/>
+        <path class="slash-gap" d="M4 3l16 18"/><path class="slash" d="M4 3l16 18"/>
       </svg>
     </button>
     <section class="transcript" id="transcript" aria-label="Transcript" tabindex="0"></section>

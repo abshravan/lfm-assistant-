@@ -44,6 +44,8 @@ def create_app(config):
         error_pause=config["robot"]["error_pause"],
     )
 
+    hub.on_mute = robot.set_muted
+
     @asynccontextmanager
     async def lifespan(app):
         task = asyncio.create_task(robot.run())

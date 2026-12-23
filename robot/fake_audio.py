@@ -22,6 +22,12 @@ class FakeMic:
     def stop(self):
         pass
 
+    def mute(self):
+        pass
+
+    def unmute(self):
+        pass
+
     async def wait_for_speech(self):
         await asyncio.sleep(self.pause)
 

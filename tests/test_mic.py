@@ -2,6 +2,7 @@
 
 import asyncio
 import unittest
+from unittest.mock import patch
 
 try:
     from robot.audio import CHUNK, Mic, chunks
@@ -54,6 +55,32 @@ class MicTest(unittest.IsolatedAsyncioTestCase):
     async def test_long_speech_is_cut(self):
         heard, _ = await self.hear("s" * 60, max_speech=0.32)
         self.assertEqual(len(heard), 3 + 10)
+
+    async def test_mute_closes_the_device(self):
+        opened = []
+
+        class Stream:
+            def close(self):
+                opened.remove(self)
+
+        mic = Mic("", 0.5, 0.096, 0.128, 5, 0)
+        def open_stream():
+            mic._stream = Stream()
+            opened.append(mic._stream)
+        mic._open = open_stream
+        mic.unmute()
+        mic.unmute()
+        self.assertEqual(len(opened), 1)
+        mic._listening = True
+        mic._recent.append(b"s")
+        mic.mute()
+        mic._received(b"s" * CHUNK * 2)
+        self.assertEqual((opened, len(mic._recent), mic._queue.qsize()), ([], 0, 0))
+        with patch("robot.audio.sd"):  # a restart after an error doesn't open it again
+            mic.start()
+        self.assertEqual(opened, [])
+        mic.unmute()
+        self.assertEqual(len(opened), 1)
 
     async def test_ignores_the_mic_between_turns(self):
         _, mic = await self.hear("ssss" + "." * 10)

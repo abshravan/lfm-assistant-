@@ -1,5 +1,6 @@
 """Tests the conversation with llama-server, using a fake one. Needs no models."""
 
+import asyncio
 import base64
 import json
 import tomllib
@@ -78,6 +79,26 @@ class LFMAudioTest(unittest.IsolatedAsyncioTestCase):
         self.engine.used = self.engine.context - 100
         await self.ask()
         self.assertEqual(len(self.sessions), 2)
+
+    async def test_forgets_a_sentence_that_was_dropped_halfway(self):
+        async def endless():
+            while True:
+                yield bytes(1024)
+                await asyncio.sleep(0.01)
+
+        async def listen():
+            async for _ in self.engine.respond(endless()):
+                pass
+
+        task = asyncio.create_task(listen())
+        await asyncio.sleep(0.1)
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+        await self.ask()
+        await self.ask()
+        self.assertEqual(len(self.sessions), 2)
+        heard = [event["type"] for event in self.sessions[1]].count("input_audio_buffer.append")
+        self.assertEqual(heard, 20)
 
     async def test_error_is_raised(self):
         self.error = "out of luck"

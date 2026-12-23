@@ -91,6 +91,9 @@ body {
 }
 .mic svg rect { fill: currentColor; stroke: none; }
 
+.slash, .slash-gap { visibility: hidden; }
+.slash-gap { stroke: var(--coral); stroke-width: 6; }
+
 .ring {
   position: absolute;
   inset: 0;
@@ -136,6 +139,15 @@ body {
 }
 [data-state="thinking"] .dot { background: var(--yellow); animation: throb 1s ease-in-out infinite alternate; }
 [data-state="error"] .dot { background: var(--coral); }
+
+/* The microphone is off, whatever the robot is doing. */
+[data-muted] .mic {
+  background: var(--coral);
+  box-shadow: 0 6px 0 #d8635a, 0 12px 22px rgb(34 38 77 / 0.18);
+  color: var(--navy);
+}
+[data-muted] .slash, [data-muted] .slash-gap { visibility: visible; }
+[data-muted][data-state="idle"] .dot { background: var(--coral); }
 
 @keyframes ring { from { transform: scale(1); opacity: 0.55; } to { transform: scale(1.5); opacity: 0; } }
 @keyframes throb { to { transform: scale(0.55); } }

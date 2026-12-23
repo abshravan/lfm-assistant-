@@ -49,6 +49,7 @@ class LFMAudioEngine(Engine):
         self.socket = None
         self.rate = None
         self.used = 0
+        self.hearing = False  # still true at the next turn if one was dropped halfway
 
     async def start(self):
         check_files(self.model, self.projector)
@@ -76,6 +77,7 @@ class LFMAudioEngine(Engine):
         updated = await self._receive("session.updated")
         self.rate = updated["session"]["audio"]["output"]["format"]["rate"]
         self.used = 200  # about the size of the system prompt
+        self.hearing = False
 
     async def _close_session(self):
         socket, self.socket = self.socket, None
@@ -88,17 +90,26 @@ class LFMAudioEngine(Engine):
             log.info("The conversation is full, starting a new one")
             await self._close_session()
             await self._open_session()
+        elif self.hearing:
+            # The mic was switched off mid-sentence. The model has already heard
+            # that half, so only a new conversation makes it forget.
+            log.info("Forgetting an unfinished sentence, starting a new conversation")
+            await self._close_session()
+            await self._open_session()
 
+        self.hearing = True
         if self.speech_to_text:
             text = ""
             async for text, final in self.speech_to_text.transcribe(self._forward(speech)):
                 if text:
                     yield UserText(text, final)
+            self.hearing = False
             if not text:  # just a noise. It stays in the model's memory, but gets no reply.
                 return
         else:
             async for _ in self._forward(speech):
                 pass
+            self.hearing = False
 
         started = time.monotonic()
         await self._send("response.create")

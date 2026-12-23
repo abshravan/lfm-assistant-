@@ -15,20 +15,12 @@ const STATUS_TEXT = {
 const STATE_ANIMATION = {
   idle: "idle", listening: "listening", thinking: "thinking", speaking: "speaking", error: "confused",
 };
-// What tapping the microphone says. The backend decides when the mic is on.
-const MIC_HINT = {
-  idle: "Just start talking!",
-  listening: "I can hear you!",
-  thinking: "Wait for my answer",
-  speaking: "You can talk after me",
-  error: "I'll be right back",
-};
-const SLEEPY_TEXT = "Zzz… talk or tap to wake me";
+const MUTED_TEXT = "My ears are off. Tap the microphone!";
+const SLEEPY_TEXT = { false: "Zzz… talk or tap to wake me", true: "Zzz… tap to wake me" };
 
 const SLEEP_AFTER_MS = 3 * 60 * 1000;
 const PLAY_EVERY_MS = [14000, 32000];
 const FOLLOW_MS = 3000; // how long the eyes stay on the last touch
-const HINT_MS = 2500;
 
 const stageEl = document.getElementById("stage");
 const statusEl = document.getElementById("status");
@@ -39,11 +31,12 @@ const animator = createAnimator({ reducedMotion: reducedMotion.matches });
 let view = null;             // the 3D stage or the 2D fallback
 
 let robotState = null;       // null until the first message
+let muted = false;
 let statusText = "Hello!";
 let asleep = false;
 let greeted = false;
 let held = false;            // the demo shows one animation
-let sleepTimer, playTimer, followTimer, hintTimer, settleTimer;
+let sleepTimer, playTimer, followTimer, settleTimer;
 
 const canPlay = () => robotState === "idle" && !held;
 
@@ -79,24 +72,26 @@ function act(name, seconds) {
   }, seconds * 1000 + 100);
 }
 
+// text: only for the demo. Otherwise it follows from everything above.
 function showStatus(text) {
-  if (statusEl.textContent !== text) statusEl.textContent = text;
+  const wanted = text ?? (asleep ? SLEEPY_TEXT[muted] : muted && robotState === "idle" ? MUTED_TEXT : statusText);
+  if (statusEl.textContent !== wanted) statusEl.textContent = wanted;
 }
 
 /* ---------- The robot's state ---------- */
 
 function showState(state, text = STATUS_TEXT[state]) {
   statusText = text;
-  clearTimeout(hintTimer);
   if (state === robotState) {
-    if (!asleep) showStatus(text);
+    showStatus();
     return;
   }
   robotState = state;
   held = false;
   asleep = false;
+  delete document.body.dataset.asleep;
   document.body.dataset.state = state;
-  showStatus(text);
+  showStatus();
   animator.setMouth(0);
   animator.lookAt(null);
   animator.setState(STATE_ANIMATION[state]);
@@ -111,6 +106,21 @@ function showState(state, text = STATUS_TEXT[state]) {
 function setMouth(level) {
   animator.setMouth(robotState === "speaking" ? level : 0);
   view.refresh();
+}
+
+// The backend switched the mic off or on.
+function showMuted(value) {
+  const changed = value !== muted;
+  muted = value;
+  document.body.toggleAttribute("data-muted", muted);
+  micEl.setAttribute("aria-pressed", muted);
+  showStatus();
+  if (changed && canPlay() && !asleep) act(muted ? "winking" : "excited", 1.6);
+}
+
+// handler(muted) is called with what the person wants.
+function onMicTap(handler) {
+  micEl.addEventListener("click", () => handler(!muted));
 }
 
 // For the demo: stay in any animation from poses.js.
@@ -148,7 +158,7 @@ function fallAsleep() {
   asleep = true;
   document.body.dataset.asleep = "";
   animator.setState("sleeping");
-  showStatus(SLEEPY_TEXT);
+  showStatus();
   view.refresh();
 }
 
@@ -161,7 +171,7 @@ function wakeUp() {
   if (!wasAsleep) return false;
   animator.setState("idle");
   act("surprised", 1.2);
-  showStatus(statusText);
+  showStatus();
   return true;
 }
 
@@ -210,13 +220,6 @@ window.addEventListener("pointerdown", (event) => {
   follow(event);
 });
 window.addEventListener("keydown", wakeUp);
-
-micEl.addEventListener("click", () => {
-  if (canPlay() && !justWoke) act("excited", 1.8);
-  showStatus(MIC_HINT[robotState] ?? "Hello!");
-  clearTimeout(hintTimer);
-  hintTimer = setTimeout(() => showStatus(statusText), HINT_MS);
-});
 
 reducedMotion.addEventListener("change", () => animator.setReducedMotion(reducedMotion.matches));
 // Give the graphics memory back, unless the browser may show this page again.

@@ -45,8 +45,11 @@ with the loudness of the voice. Between conversations it plays, follows your fin
 mouse, reacts to taps on its head and belly, and falls asleep after three minutes. Talk
 or tap to wake it.
 
-The microphone button shows whether the robot can hear you. The robot itself decides
-when it listens, so the button can't switch the microphone off.
+The microphone button shows whether the robot can hear you: teal is ready, yellow is
+listening, and grey means it doesn't listen while it thinks and speaks. Tap it to switch
+the microphone off (red) and on again. Off closes the microphone itself and drops a
+sentence you were in the middle of; a reply that has started still finishes. After a
+restart the microphone is on again.
 
 Without a graphics chip, a simple 2D Mochi that stands still is shown instead. Add `?2d`
 to the address to see it.
@@ -144,7 +147,11 @@ needs no backend.
 {"type":"user_text","text":"...","final":true}
 {"type":"bot_text","text":"...","final":false}
 {"type":"mouth","level":0.0}
+{"type":"mute","value":false}
 ```
+
+The UI can send one message, `{"type":"mute","value":true}`, to switch the microphone
+off or on. The backend answers every UI with the same message once it is done.
 
 `text` is always the full text of the line so far, not just the new part. The UI
 replaces the line until a message with `"final": true` closes it.
