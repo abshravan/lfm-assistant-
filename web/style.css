@@ -21,6 +21,8 @@ body {
   font-family: ui-rounded, "Nunito Sans", "Noto Sans", system-ui, sans-serif;
 }
 
+.kiosk, .kiosk * { cursor: none; user-select: none; }
+
 /* ---------- Face ---------- */
 
 .face {

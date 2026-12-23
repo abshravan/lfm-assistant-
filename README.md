@@ -3,7 +3,7 @@
 An offline voice robot for a Raspberry Pi 5. You speak, it replies aloud, and a
 web page shows its face and a live transcript.
 
-**Status:** Phase 6 of 8, two engines for real conversations and a benchmark to compare them.
+**Status:** Phase 7 of 8, two engines for real conversations, a benchmark, and installation on a Raspberry Pi.
 
 ## Set up
 
@@ -50,9 +50,30 @@ Choose one with `robot.engine` in `config.toml`.
 
 The pipeline and the transcript need Windows, Linux, or macOS 15 or newer on Apple Silicon.
 
+## Raspberry Pi
+
+You need a Raspberry Pi 5 with 8 GB, the 64-bit Raspberry Pi OS **with desktop**, based on
+Debian 13 (Trixie), and 5 GB of free disk space. Copy or clone the project to the Pi, then:
+
+```bash
+deploy/install.sh
+```
+
+This installs everything, starts the robot, and shows its face on the screen after every
+boot. It turns on automatic login and turns off screen blanking. Use `--no-kiosk` for a Pi
+without a screen, and `--remove` to undo it. Run it again after an update.
+
+| To | Run |
+|---|---|
+| See what the robot does | `journalctl --user -u desk-robot -f` |
+| Restart it, for example after changing `config.toml` | `systemctl --user restart desk-robot` |
+| Stop it until the next boot | `systemctl --user stop desk-robot` |
+| Close the face to use the desktop | `systemctl --user stop desk-robot-kiosk` |
+| Open it again | `systemctl --user start desk-robot-kiosk` |
+
 ## Benchmark
 
-Stop the robot first, then:
+Stop the robot first (on the Pi: `systemctl --user stop desk-robot`), then:
 
 ```bash
 .venv/bin/python -m robot.benchmark

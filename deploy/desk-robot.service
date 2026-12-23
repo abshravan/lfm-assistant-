@@ -1,0 +1,17 @@
+# The robot itself. A user service, because the sound system (PipeWire) belongs
+# to the logged-in user. install.sh fills in @DIR@.
+[Unit]
+Description=Desk robot
+After=pipewire.service pipewire-pulse.service wireplumber.service
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/.venv/bin/python -m robot
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

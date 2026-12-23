@@ -26,6 +26,13 @@ function runDemo(wanted) {
 }
 
 const params = new URLSearchParams(location.search);
+
+// ?kiosk is for the touchscreen: no mouse pointer and no long-press menu.
+if (params.has("kiosk")) {
+  document.body.classList.add("kiosk");
+  window.addEventListener("contextmenu", (event) => event.preventDefault());
+}
+
 if (params.has("demo") || location.protocol === "file:") {
   runDemo(params.get("demo"));
 } else {

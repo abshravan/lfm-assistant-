@@ -1,0 +1,10 @@
+# The face, full screen. Started by ~/.config/labwc/autostart, once the desktop
+# is ready. install.sh fills in @DIR@.
+[Unit]
+Description=Desk robot screen
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=@DIR@/deploy/kiosk.sh
+Restart=always
+RestartSec=2
