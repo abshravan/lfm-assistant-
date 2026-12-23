@@ -1,0 +1,22 @@
+# All robot settings. Restart the robot after a change.
+
+[server]
+host = "127.0.0.1"        # only this machine can open the UI
+port = 8000
+
+[robot]
+engine = "mock"           # "mock" now; "pipeline" and "lfm_audio" come later
+reply_timeout = 20.0      # seconds without output before a turn counts as failed
+error_pause = 3.0         # seconds to show the error face before restarting the engine
+
+[audio]
+mouth_updates = 20        # mouth messages per second
+mouth_gain = 4.0          # raise it if the mouth barely opens
+
+[fake_mic]                # stands in for the microphone until Phase 3
+pause = 4.0               # seconds of silence before each pretend question
+speech = 2.0              # seconds each pretend question lasts
+
+[engines.mock]
+think_time = 1.0          # seconds before the first sentence
+fail_every = 4            # every Nth turn fails, to show error recovery; 0 = never

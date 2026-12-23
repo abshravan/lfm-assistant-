@@ -1,4 +1,4 @@
-// The robot's face: showState(state) and setMouth(level).
+// The robot's face: showState(state, statusText) and setMouth(level).
 // Movement comes from occasional timers plus CSS transitions, so nothing is
 // drawn between glances and the CPU stays quiet.
 
@@ -63,11 +63,11 @@ function blink() {
   setTimeout(blink, between(2200, 6000));
 }
 
-function showState(state) {
+function showState(state, statusText = STATUS_TEXT[state]) {
+  statusEl.textContent = statusText;
   if (state === faceState) return;
   faceState = state;
   document.body.dataset.state = state;
-  statusEl.textContent = STATUS_TEXT[state];
   setMouth(0);
   moveGaze();
 }

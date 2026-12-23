@@ -3,15 +3,40 @@
 An offline voice robot for a Raspberry Pi 5. You speak, it replies aloud, and a
 web page shows its face and a live transcript.
 
-**Status:** Phase 1 of 8, the UI with demo mode. There is no backend yet.
+**Status:** Phase 2 of 8, the backend with a mock engine. There is no real
+microphone or sound yet: the robot pretends to hear a question every few seconds.
 
-## Run the UI
+## Set up
+
+Needs Python 3.11 or newer.
 
 ```bash
-python3 -m http.server 8000 --bind 127.0.0.1 --directory web
+python3 -m venv .venv
+```
+```bash
+.venv/bin/pip install -r requirements.txt
 ```
 
-Open <http://127.0.0.1:8000>. Opening `web/index.html` directly also works.
+On Windows, use `.venv\Scripts\` in place of `.venv/bin/`.
+
+## Run
+
+```bash
+.venv/bin/python -m robot
+```
+
+Open <http://127.0.0.1:8000>. Stop with Ctrl+C. All settings are in `config.toml`.
+
+## Test
+
+```bash
+.venv/bin/python -m unittest
+```
+
+## Demo mode
+
+Open <http://127.0.0.1:8000/?demo>, or open `web/index.html` directly, which
+needs no backend.
 
 | Control | Effect |
 |---|---|
